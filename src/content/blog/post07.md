@@ -47,6 +47,8 @@ date: 2026-12-19T01:00:00Z
 라펫 진짜 엄청 맛있음.
 
 짭짤, 새콤, 톡, 매콤한데 이거 뭐랄까, 진짜 킼.
+
+<audio controls preload="none" src="/audio/BNCS.mp3"></audio>
  
 ![사진5](./images/post07/5.jpg)
 이제부터 좀 사진이랑 별개로 그냥 끄적여 보고 싶은 얘기가 있음.

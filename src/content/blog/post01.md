@@ -1,6 +1,7 @@
 ---
 title: 페르소나 4 진정한 흑막
 date: 2026-11-05T01:00:00Z
+category: 게임
 ---
 
 https://www.reddit.com/r/PERSoNA/comments/70vm9n/just_finished_persona_4_for_the_first_time_an/

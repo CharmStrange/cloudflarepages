@@ -1,6 +1,7 @@
 ---
 title: 페르소나 4 세계관에 대한 주절주절 (1)
 date: 2026-10-12T01:00:00Z
+category: 게임
 ---
 
 ![사진1](./images/aboutP4_1/P4G_album.jpg)

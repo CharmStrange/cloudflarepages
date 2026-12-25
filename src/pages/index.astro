@@ -19,6 +19,11 @@ const preview = (latest?.body ?? '')
   .replace(/\s+/g, ' ')
   .trim()
   .slice(0, 100);
+
+// 카테고리별 글 수
+const counts = new Map<string, number>();
+for (const p of posts) counts.set(p.data.category, (counts.get(p.data.category) ?? 0) + 1);
+const categories = [...counts.keys()];
 ---
 <Base>
   <h1>안녕하세요!</h1>
@@ -36,9 +41,17 @@ const preview = (latest?.body ?? '')
   )}
 
   <h2>글 목록(날짜 순)</h2>
+
+  <div class="cats" id="cats" data-pagefind-ignore>
+    <button type="button" data-cat="" class="on">전체 <span>{posts.length}</span></button>
+    {categories.map((c) => (
+      <button type="button" data-cat={c}>{c} <span>{counts.get(c)}</span></button>
+    ))}
+  </div>
+
   <ul class="list" id="post-list">
     {posts.map((p) => (
-      <li><time>{p.data.date.toISOString().slice(0, 10)}</time><a href={`/blog/${p.id}/`}>{p.data.title}</a></li>
+      <li data-cat={p.data.category}><time>{p.data.date.toISOString().slice(0, 10)}</time><a href={`/blog/${p.id}/`}>{p.data.title}</a><small class="tag">{p.data.category}</small></li>
     ))}
   </ul>
 
@@ -56,6 +69,13 @@ const preview = (latest?.body ?? '')
   .latest strong { display: block; font-size: 1.1em; text-decoration: underline; }
   .latest p { margin: 0.4rem 0 0; color: #555; }
 
+  .cats { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0 1rem; }
+  .cats button { padding: 0.3rem 0.8rem; border: 1px solid #ccc; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 0.9em; cursor: pointer; }
+  .cats button span { color: #888; margin-left: 0.2rem; }
+  .cats button.on { background: #111; color: #fff; border-color: #111; }
+  .cats button.on span { color: #bbb; }
+  .tag { margin-left: 0.5rem; padding: 0.05rem 0.5rem; border: 1px solid #ddd; border-radius: 999px; color: #666; font-size: 0.75em; }
+
   .pager { display: none; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
   .pager button { padding: 0.4rem 0.8rem; cursor: pointer; }
   .pager button:disabled { opacity: 0.35; cursor: default; }
@@ -64,26 +84,46 @@ const preview = (latest?.body ?? '')
 <script>
   const SIZE = 5; // 한 번에 보여줄 글 수
   const items = Array.from(document.querySelectorAll<HTMLElement>('#post-list li'));
+  const catButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#cats button'));
   const pager = document.getElementById('pager') as HTMLElement;
   const prev = document.getElementById('prev') as HTMLButtonElement;
   const next = document.getElementById('next') as HTMLButtonElement;
   const info = document.getElementById('page-info') as HTMLElement;
 
-  const last = Math.max(0, Math.ceil(items.length / SIZE) - 1);
+  let cat = '';   // 선택된 카테고리 ('' = 전체)
   let page = 0;
 
   function show() {
-    items.forEach((li, i) => {
+    // 선택한 카테고리의 글만 추려서, 그 안에서 5개씩 나눔
+    const list = items.filter((li) => cat === '' || li.dataset.cat === cat);
+    const last = Math.max(0, Math.ceil(list.length / SIZE) - 1);
+    if (page > last) page = last;
+
+    items.forEach((li) => { li.style.display = 'none'; });
+    list.forEach((li, i) => {
       li.style.display = Math.floor(i / SIZE) === page ? '' : 'none';
     });
+
+    catButtons.forEach((b) => b.classList.toggle('on', (b.dataset.cat ?? '') === cat));
     prev.disabled = page === 0;
     next.disabled = page === last;
     info.textContent = `${page + 1} / ${last + 1}`;
+    pager.style.display = list.length > SIZE ? 'flex' : 'none';
   }
 
+  catButtons.forEach((b) => b.addEventListener('click', () => {
+    cat = b.dataset.cat ?? '';
+    page = 0; // 카테고리를 바꾸면 첫 목록부터
+    history.replaceState(null, '', cat ? '#' + encodeURIComponent(cat) : location.pathname);
+    show();
+  }));
   prev.addEventListener('click', () => { page--; show(); });
   next.addEventListener('click', () => { page++; show(); });
 
-  if (items.length > SIZE) pager.style.display = 'flex';
+  // 주소에 #카테고리가 있으면 그 카테고리로 시작
+  try {
+    const wanted = decodeURIComponent(location.hash.slice(1));
+    if (catButtons.some((b) => b.dataset.cat === wanted)) cat = wanted;
+  } catch {}
   show();
 </script>

@@ -3,20 +3,23 @@ const { title = 'Thank you, CloudFlare' } = Astro.props;
 ---
 <!doctype html>
 <html lang="ko">
+
   <head>
-
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T5SR2HHW"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>
-
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Google 태그 -->
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-T5SR2HHW"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+
     <title>{title}</title>
     <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
   </head>
+  
   <body>
     <div class="page">
       <aside>
